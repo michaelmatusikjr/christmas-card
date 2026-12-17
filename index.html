@@ -31,6 +31,9 @@ html,body{margin:0;height:100%;background:#07060c;color:var(--ink);overflow:hidd
 .back{transform:rotateY(180deg);background:#f3ead8;display:grid;place-items:center;color:#b08a3c;font-size:calc(var(--w)*.12)}
 .back::after{content:"";position:absolute;inset:10px;border:1.5px solid #d6b56a;border-radius:3px}
 #start .hint{display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .5s}
+#start #card,#start .hint{opacity:0}
+#start.ready #card,#start.ready .hint{opacity:1;transition:opacity .9s}
+#start.ready.opening .hint{opacity:0;transition:opacity .5s}
 #start.opening .hint{opacity:0;pointer-events:none}
 .fl{animation:fall linear infinite}
 @keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(740px)}}
@@ -1880,6 +1883,8 @@ function seek(T){T=Math.max(0,T);if(actx){bus.gain.setTargetAtTime(0,actx.curren
  t0=clockNow()-T;if(paused)pauseAt=T;seekScore(T);lastT=T}
 window.cardSeek=seek;window.cardDbg={lamb,shep,shAt,lbAt,houses,lamps,solids,items,storyCam,P,L,camera,village,THREE};window.cardCam=()=>camera.position.toArray().map(x=>+x.toFixed(2));
 $('cfrom').textContent=`with gratitude from ${CONFIG.from}`;
+{const show=()=>$('start').classList.add('ready');const F=document.fonts;
+ if(F&&F.load){Promise.race([Promise.all(['500 17px','600 19px','italic 600 74px','italic 500 20px'].map(f=>F.load(f+' "Cormorant Garamond"'))).then(()=>F.ready),new Promise(r=>setTimeout(r,3500))]).then(show,show)}else show()}
 {const fg=$('flakes');for(let i=0;i<34;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',(i*137.5)%500);c.setAttribute('cy',0);c.setAttribute('r',1+((i*7)%3)*.7);c.setAttribute('opacity',.5+((i*3)%5)*.1);c.setAttribute('class','fl');c.style.animationDuration=(7+(i*13)%9)+'s';c.style.animationDelay=(-((i*29)%70)/10)+'s';fg.appendChild(c)}}
 let opening=false;
 function openCard(){if(opening)return;opening=true;try{initAudio()}catch(e){actx=null}if(actx&&actx.state==='suspended')actx.resume();
